@@ -128,6 +128,8 @@ class UnicodeReader(object):
         self._reader_encoding = self.encoding
 
     def __enter__(self):
+        return self
+        self.lineno = -1
         if isinstance(self.f, (str, pathlib.Path)):
             if isinstance(self.f, pathlib.Path):
                 self.f = str(self.f)
@@ -142,8 +144,6 @@ class UnicodeReader(object):
                 lines.append(line)
             self.f = lines
         self.reader = csv.reader(self.f, **self.kw)
-        self.lineno = -1
-        return self
 
     def _next_row(self):
         self.lineno += 1
