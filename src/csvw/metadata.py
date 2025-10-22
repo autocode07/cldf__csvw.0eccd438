@@ -195,23 +195,45 @@ class DescriptionBase(object):
         return cls(**cls.partition_properties(d))
 
     def _iter_dict_items(self, omit_defaults):
-        def _asdict_single(v):
-            return v.asdict(omit_defaults=omit_defaults) if hasattr(v, 'asdict') else v
-
-        def _asdict_multiple(v):
-            if isinstance(v, (list, tuple)):
-                return [_asdict_single(vv) for vv in v]
-            return _asdict_single(v)
-
-        for k, v in sorted(self.at_props.items()):
-            yield '@' + k, _asdict_multiple(v)
-
-        for k, v in sorted(self.common_props.items()):
-            yield k, _asdict_multiple(v)
-
-        for k, v in utils.attr_asdict(self, omit_defaults=omit_defaults).items():
+        """TODO: Implement this function"""
+        # Get all attributes as a dict using attr.asdict
+        d = attr.asdict(self, retain_collection_types=True)
+    
+        # Remove the special common_props and at_props from the main dict
+        common_props = d.pop('common_props', {})
+        at_props = d.pop('at_props', {})
+    
+        # Get the attribute defaults if we need to omit them
+        if omit_defaults:
+            # Get the class attributes to check defaults
+            cls_attrs = attr.fields(self.__class__)
+            defaults = {}
+            for field in cls_attrs:
+                if field.default != attr.NOTHING:
+                    if isinstance(field.default, attr.Factory):
+                        defaults[field.name] = field.default.factory()
+                    else:
+                        defaults[field.name] = field.default
+    
+        # Yield regular attributes
+        for k, v in d.items():
             if k not in ('common_props', 'at_props'):
-                yield k, _asdict_multiple(v)
+                if not omit_defaults or k not in defaults or v != defaults[k]:
+                    if hasattr(v, 'asdict'):
+                        v = v.asdict(omit_defaults=omit_defaults)
+                    yield k, v
+    
+        # Yield common properties
+        for k, v in common_props.items():
+            if hasattr(v, 'asdict'):
+                v = v.asdict(omit_defaults=omit_defaults)
+            yield k, v
+    
+        # Yield at-properties with @ prefix
+        for k, v in at_props.items():
+            if hasattr(v, 'asdict'):
+                v = v.asdict(omit_defaults=omit_defaults)
+            yield '@' + k, v
 
     def asdict(self, omit_defaults=True):
         return collections.OrderedDict(
