@@ -363,7 +363,7 @@ class Description(DescriptionBase):
 
 @attr.s
 @py3_unicode_to_str
-class Column(Description):
+class Column():
 
     name = attr.ib(
         default=None,
