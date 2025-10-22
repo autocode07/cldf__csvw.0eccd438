@@ -93,29 +93,41 @@ class Link(object):
     """
 
     def __init__(self, string):
+        """TODO: Implement this function"""
         self.string = string
 
     def __unicode__(self):
+        """TODO: Implement this function"""
         return self.string
 
     def asdict(self, omit_defaults=True):
+        """TODO: Implement this function"""
         return self.string
 
     def __eq__(self, other):
-        # FIXME: Only naive, un-resolved comparison is supported at the moment.
-        return self.string == other.string if isinstance(other, Link) else False
+        """TODO: Implement this function"""
+        if not isinstance(other, Link):
+            return False
+        return self.string == other.string
 
     def resolve(self, base):
         """
         Resolve a `Link` relative to `base`.
 
         :param base:
-        :return: Either a string, representing a URL, or a `pathlib.Path` object, representing \
-        a local file.
+        :return: Either a string, representing a URL, or a `pathlib.Path` object, representing         a local file.
         """
-        if hasattr(base, 'joinpath'):
+        """TODO: Implement this function"""
+        if self.string.startswith(('http://', 'https://', 'ftp://')):
+            # Absolute URL
+            return self.string
+        
+        if isinstance(base, pathlib.Path):
+            # Base is a local path, return resolved local path
             return base / self.string
-        return urljoin(base, self.string)
+        else:
+            # Base is a URL, use urljoin for resolution
+            return urljoin(str(base), self.string)
 
 
 def link_property():
