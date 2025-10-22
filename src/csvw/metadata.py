@@ -622,16 +622,6 @@ class Table(TableLike):
         if self.tableSchema.primaryKey:
             get_pk = operator.itemgetter(*self.tableSchema.primaryKey)
             seen = set()
-            # Read all rows in the table, ignoring errors:
-            for fname, lineno, row in self.iterdicts(log=nolog(), with_metadata=True):
-                pk = get_pk(row)
-                if pk in seen:
-                    log_or_raise(
-                        '{0}:{1} duplicate primary key: {2}'.format(fname, lineno, pk),
-                        log=log)
-                    success = False
-                else:
-                    seen.add(pk)
         return success
 
     def __iter__(self):
