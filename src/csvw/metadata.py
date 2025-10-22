@@ -99,6 +99,7 @@ class Link(object):
         return self.string
 
     def asdict(self, omit_defaults=True):
+        """TODO: Implement this function"""
         return self.string
 
     def __eq__(self, other):
