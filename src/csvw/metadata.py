@@ -178,18 +178,6 @@ class DescriptionBase(object):
     common_props = attr.ib(default=attr.Factory(dict))
     at_props = attr.ib(default=attr.Factory(dict))
 
-    @staticmethod
-    def partition_properties(d):
-        c, a, dd = {}, {}, {}
-        for k, v in (d or {}).items():
-            if k.startswith('@'):
-                a[k[1:]] = v
-            elif ':' in k:
-                c[k] = v
-            else:
-                dd[k] = v
-        return dict(common_props=c, at_props=a, **dd)
-
     @classmethod
     def fromvalue(cls, d):
         return cls(**cls.partition_properties(d))
